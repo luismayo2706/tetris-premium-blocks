@@ -1,5 +1,5 @@
-const CACHE = 'tetris-premium-v3';
-const ASSETS = ['./', './index.html', './styles.css', './game.js', './icon.svg', './manifest.webmanifest'];
+﻿const CACHE = 'arcade-premium-v4';
+const ASSETS = ['./', './index.html', './styles.css', './game.js', './pacman.js', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   'use strict';
 
   // --- Config ---
@@ -693,10 +693,13 @@
     drawHold();
   }
 
+  function isActive(){ return (window.__arcadeActive || 'tetris') === 'tetris'; }
+
   // --- Input ---
   document.addEventListener('keydown', (e) => {
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!isActive()) return;
     if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)) e.preventDefault();
     if (e.key === 'p' || e.key === 'P') { togglePause(); return; }
     if (e.key === 'Enter' && gameOver) { reset(false); return; }
@@ -713,16 +716,25 @@
   });
 
   // Buttons
-  btnPause.addEventListener('click', togglePause);
-  btnRestart.addEventListener('click', () => reset(true));
+  btnPause.addEventListener('click', () => { if(isActive()) togglePause(); });
+  btnRestart.addEventListener('click', () => { if(isActive()) reset(true); });
   btnResume.addEventListener('click', () => {
+    if (!isActive()) return;
     if (gameOver) { reset(false); return; }
     togglePause();
   });
-  btnOverlayRestart.addEventListener('click', () => reset(false));
+  btnOverlayRestart.addEventListener('click', () => { if(isActive()) reset(false); });
 
   function onModeSelected(mode) {
-    setMode(mode, true);
+    if (!MODES[mode]) return;
+    currentMode = mode;
+    localStorage.setItem('tetris_premium_mode', currentMode);
+    syncModeUI();
+    loadHighScore();
+    updateHUD();
+    window.dispatchEvent(new CustomEvent('arcade:modechange', { detail: { mode: currentMode } }));
+    if (!isActive()) return;
+    reset(true);
     paused = true;
     showOverlay('NUEVA PARTIDA', 'Tetris Premium', `Modo ${MODES[currentMode].name}: elige dificultad y presiona Jugar.`, true);
     btnResume.style.display = 'inline-flex';
@@ -784,6 +796,16 @@
     btn.addEventListener('touchstart', fire, { passive: false });
   });
 
+  window.addEventListener('arcade:gamechange', (e) => {
+    const g = e.detail && e.detail.game;
+    if (g !== 'tetris' && !paused && !gameOver && started) {
+      paused = true;
+      hideOverlay();
+      btnPause.textContent = 'Pausa';
+      setStatus('Pausado (cambiaste de juego)');
+    }
+  });
+
   // --- Init ---
   refreshPlayerUI();
   syncModeUI();
@@ -792,3 +814,4 @@
   reset(true);
   requestAnimationFrame(update);
 })();
+

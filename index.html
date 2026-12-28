@@ -1,14 +1,14 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>TETRIS · Premium Blocks</title>
-  <meta name="description" content="Tetris profesional premium en HTML5 Canvas." />
+  <title>Arcade Premium · Tetris + Pac-Man</title>
+  <meta name="description" content="Arcade premium con Tetris y Pac-Man clásico en HTML5 Canvas." />
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tetris Premium" />
+  <meta name="apple-mobile-web-app-title" content="Arcade Premium" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
@@ -28,10 +28,14 @@
         </div>
         <div>
           <p class="eyebrow">ARCADE PREMIUM</p>
-          <h1>TETRIS<span class="accent">BLOCKS</span></h1>
+          <h1 id="brandTitle">TETRIS<span class="accent">BLOCKS</span></h1>
         </div>
       </div>
       <div class="top-actions">
+        <div class="game-switch" aria-label="Seleccionar juego">
+          <button class="game-tab active" data-game="tetris" type="button">Tetris</button>
+          <button class="game-tab" data-game="pacman" type="button">Pac-Man</button>
+        </div>
         <div class="mode-switch" aria-label="Cambiar modo">
           <button class="mode-chip" data-mode="easy" type="button">Fácil</button>
           <button class="mode-chip active" data-mode="medium" type="button">Intermedio</button>
@@ -43,7 +47,8 @@
       </div>
     </header>
 
-    <main class="layout">
+    <!-- ==================== TETRIS ==================== -->
+    <main class="layout game-view" id="view-tetris">
       <aside class="panel side left">
         <div class="card player-card">
           <p class="label">JUGADOR</p>
@@ -149,14 +154,108 @@
       </aside>
     </main>
 
+    <!-- ==================== PAC-MAN ==================== -->
+    <main class="layout game-view hidden" id="view-pacman">
+      <aside class="panel side left">
+        <div class="card player-card">
+          <p class="label">JUGADOR</p>
+          <div class="player-row">
+            <div class="player-avatar" id="pmPlayerAvatar">J</div>
+            <div class="player-meta">
+              <strong id="pmPlayerNameLabel">Jugador</strong>
+              <span id="pmPlayerModeHint">Listo para jugar</span>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:0">Usa el mismo nombre del arcade.</p>
+        </div>
+
+        <div class="card stats">
+          <div class="stat"><span class="label">PUNTUACIÓN</span><strong id="pmScore">0</strong></div>
+          <div class="stat stat-level">
+            <div class="stat-row"><span class="label">NIVEL</span><strong id="pmLevel">1</strong></div>
+            <div class="progress" aria-label="Progreso de nivel"><span id="pmLevelProgress"></span></div>
+          </div>
+          <div class="stat"><span class="label">VIDAS</span><strong id="pmLives">3</strong></div>
+          <div class="stat"><span class="label">MODO</span><strong id="pmModeLabel" class="mode-badge">Intermedio</strong></div>
+          <div class="stat"><span class="label">RÉCORD</span><strong id="pmHighScore">0</strong></div>
+        </div>
+      </aside>
+
+      <section class="board-wrap">
+        <div class="board-frame pacman-frame">
+          <div class="frame-glow"></div>
+          <canvas id="pacmanCanvas" width="456" height="504" aria-label="Tablero de Pac-Man" role="img"></canvas>
+          <div id="pmOverlay" class="overlay hidden">
+            <div class="overlay-card">
+              <p class="eyebrow" id="pmOverlayEyebrow">PAUSA</p>
+              <h2 id="pmOverlayTitle">Juego en pausa</h2>
+              <p id="pmOverlayText">Respira y continúa.</p>
+              <div class="overlay-actions">
+                <button id="pmBtnResume" class="btn btn-primary" type="button">Continuar</button>
+                <button id="pmBtnOverlayRestart" class="btn btn-ghost" type="button">Reiniciar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-controls pacman-mobile" aria-label="Controles táctiles Pac-Man">
+          <div></div>
+          <button class="ctl" data-pm="up" aria-label="Arriba">▲</button>
+          <div></div>
+          <button class="ctl" data-pm="left" aria-label="Izquierda">◀</button>
+          <button class="ctl" data-pm="down" aria-label="Abajo">▼</button>
+          <button class="ctl" data-pm="right" aria-label="Derecha">▶</button>
+        </div>
+      </section>
+
+      <aside class="panel side right">
+        <div class="card">
+          <div class="leader-head">
+            <p class="label">TOP 5 PAC-MAN</p>
+            <span class="label-sub" id="pmLeaderMode">Intermedio</span>
+          </div>
+          <ol id="pmLeaderboard" class="leaderboard"></ol>
+        </div>
+
+        <div class="card controls-card">
+          <p class="label">CONTROLES</p>
+          <ul class="controls">
+            <li><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><span>Mover</span></li>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Mover</span></li>
+            <li><kbd>P</kbd><span>Pausa</span></li>
+            <li><kbd>Enter</kbd><span>Iniciar</span></li>
+          </ul>
+          <p class="hint" style="margin-top:14px;text-align:left">Come todos los puntos. Los power pellets te dejan comer fantasmas.</p>
+        </div>
+      </aside>
+    </main>
+
     <footer class="footer">
-      <span>© 2026 Tetris Premium Blocks · Creado por <strong class="creator">Ing. José Luis Mayo Galeana</strong></span>
+      <span>© 2026 Arcade Premium · Creado por <strong class="creator">Ing. José Luis Mayo Galeana</strong></span>
       <span id="statusText">Listo para jugar</span>
     </footer>
   </div>
 
   <script src="game.js"></script>
+  <script src="pacman.js"></script>
   <script>
+    // Game switcher (Tetris / Pac-Man)
+    (function(){
+      const tabs = document.querySelectorAll('.game-tab');
+      const views = { tetris: document.getElementById('view-tetris'), pacman: document.getElementById('view-pacman') };
+      const title = document.getElementById('brandTitle');
+      window.__arcadeActive = localStorage.getItem('arcade_active_game') || 'tetris';
+      function setGame(g) {
+        window.__arcadeActive = g;
+        localStorage.setItem('arcade_active_game', g);
+        tabs.forEach(t => t.classList.toggle('active', t.dataset.game === g));
+        Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== g));
+        title.innerHTML = g === 'pacman' ? 'PAC<span class="accent">MAN</span>' : 'TETRIS<span class="accent">BLOCKS</span>';
+        window.dispatchEvent(new CustomEvent('arcade:gamechange', { detail: { game: g } }));
+      }
+      tabs.forEach(t => t.addEventListener('click', () => setGame(t.dataset.game)));
+      setGame(window.__arcadeActive === 'pacman' ? 'pacman' : 'tetris');
+    })();
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
