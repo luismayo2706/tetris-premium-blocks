@@ -1,0 +1,19 @@
+{
+  "name": "TETRIS Premium Blocks",
+  "short_name": "Tetris Premium",
+  "description": "Tetris profesional premium en HTML5 Canvas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

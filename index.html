@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TETRIS · Premium Blocks</title>
+  <meta name="description" content="Tetris profesional premium en HTML5 Canvas." />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tetris Premium" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grid-noise"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="eyebrow">ARCADE PREMIUM</p>
+          <h1>TETRIS<span class="accent">BLOCKS</span></h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="mode-switch" aria-label="Cambiar modo">
+          <button class="mode-chip" data-mode="easy" type="button">Fácil</button>
+          <button class="mode-chip active" data-mode="medium" type="button">Intermedio</button>
+          <button class="mode-chip" data-mode="hard" type="button">Difícil</button>
+        </div>
+        <button id="btnSound" class="btn btn-ghost" type="button" aria-label="Activar o desactivar sonido">Sonido: ON</button>
+        <button id="btnPause" class="btn btn-ghost" type="button" aria-label="Pausar o reanudar">Pausa</button>
+        <button id="btnRestart" class="btn btn-primary" type="button">Nuevo juego</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel side left">
+        <div class="card player-card">
+          <p class="label">JUGADOR</p>
+          <div class="player-row">
+            <div class="player-avatar" id="playerAvatar">J</div>
+            <div class="player-meta">
+              <strong id="playerNameLabel">Jugador</strong>
+              <span id="playerModeHint">Listo para jugar</span>
+            </div>
+          </div>
+          <input id="playerNameInput" class="name-input" type="text" maxlength="18" placeholder="Tu nombre" />
+          <button id="btnSaveName" class="btn btn-ghost btn-small" type="button">Guardar nombre</button>
+        </div>
+
+        <div class="card">
+          <p class="label">HOLD</p>
+          <canvas id="holdCanvas" width="120" height="120" class="mini-canvas"></canvas>
+          <p class="hint">C / Shift</p>
+        </div>
+
+        <div class="card stats">
+          <div class="stat"><span class="label">PUNTUACIÓN</span><strong id="score">0</strong></div>
+          <div class="stat stat-level">
+            <div class="stat-row"><span class="label">NIVEL</span><strong id="level">1</strong></div>
+            <div class="progress" aria-label="Progreso de nivel"><span id="levelProgress"></span></div>
+          </div>
+          <div class="stat"><span class="label">LÍNEAS</span><strong id="lines">0</strong></div>
+          <div class="stat"><span class="label">COMBO</span><strong id="combo">x1</strong></div>
+          <div class="stat"><span class="label">MODO</span><strong id="modeLabel" class="mode-badge">Intermedio</strong></div>
+          <div class="stat"><span class="label">RÉCORD</span><strong id="highScore">0</strong></div>
+        </div>
+      </aside>
+
+      <section class="board-wrap">
+        <div class="board-frame">
+          <div class="frame-glow"></div>
+          <canvas id="gameCanvas" width="300" height="600" aria-label="Tablero de Tetris" role="img"></canvas>
+          <div id="overlay" class="overlay hidden">
+            <div class="overlay-card">
+              <p class="eyebrow" id="overlayEyebrow">PAUSA</p>
+              <h2 id="overlayTitle">Juego en pausa</h2>
+              <p id="overlayText">Respira, ajusta estrategia y continúa.</p>
+
+              <div class="mode-picker" id="modePicker">
+                <p class="label mode-picker-label">MODO DE JUEGO</p>
+                <div class="mode-grid">
+                  <button class="mode-btn" data-mode="easy" type="button">
+                    <span class="mode-name">Fácil</span>
+                    <span class="mode-desc">Ritmo suave</span>
+                  </button>
+                  <button class="mode-btn active" data-mode="medium" type="button">
+                    <span class="mode-name">Intermedio</span>
+                    <span class="mode-desc">Equilibrado</span>
+                  </button>
+                  <button class="mode-btn" data-mode="hard" type="button">
+                    <span class="mode-name">Difícil</span>
+                    <span class="mode-desc">Velocidad pro</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="overlay-actions">
+                <button id="btnResume" class="btn btn-primary" type="button">Continuar</button>
+                <button id="btnOverlayRestart" class="btn btn-ghost" type="button">Reiniciar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-controls" aria-label="Controles táctiles">
+          <button class="ctl" data-action="left" aria-label="Izquierda">◀</button>
+          <button class="ctl" data-action="rotate" aria-label="Rotar">⟳</button>
+          <button class="ctl" data-action="right" aria-label="Derecha">▶</button>
+          <button class="ctl" data-action="down" aria-label="Bajar">▼</button>
+          <button class="ctl ctl-wide" data-action="drop" aria-label="Caída dura">HARD DROP</button>
+        </div>
+      </section>
+
+      <aside class="panel side right">
+        <div class="card">
+          <p class="label">SIGUIENTE</p>
+          <canvas id="nextCanvas" width="120" height="360" class="mini-canvas next-canvas"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="leader-head">
+            <p class="label">TOP 5</p>
+            <span class="label-sub" id="leaderMode">Intermedio</span>
+          </div>
+          <ol id="leaderboard" class="leaderboard"></ol>
+        </div>
+
+        <div class="card controls-card">
+          <p class="label">CONTROLES</p>
+          <ul class="controls">
+            <li><kbd>←</kbd><kbd>→</kbd><span>Mover</span></li>
+            <li><kbd>↑</kbd><span>Rotar</span></li>
+            <li><kbd>↓</kbd><span>Soft drop</span></li>
+            <li><kbd>Espacio</kbd><span>Hard drop</span></li>
+            <li><kbd>C</kbd><span>Hold</span></li>
+            <li><kbd>P</kbd><span>Pausa</span></li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>© 2026 Tetris Premium Blocks · Creado por <strong class="creator">Ing. José Luis Mayo Galeana</strong></span>
+      <span id="statusText">Listo para jugar</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
