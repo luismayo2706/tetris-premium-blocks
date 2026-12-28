@@ -1,4 +1,4 @@
-const CACHE = 'tetris-premium-v2';
+const CACHE = 'tetris-premium-v3';
 const ASSETS = ['./', './index.html', './styles.css', './game.js', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

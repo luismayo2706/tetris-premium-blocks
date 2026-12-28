@@ -471,25 +471,50 @@
   function setStatus(msg) { statusText.textContent = msg; }
 
   function ensureAudio() {
+    if (!soundOn) return;
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
+      if (Ctx) {
+        try { audioCtx = new Ctx(); } catch { audioCtx = null; }
+      }
     }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function unlockAudio() {
+    ensureAudio();
+    if (!audioCtx) return;
+    try {
+      // beep silencioso para desbloquear en iOS/Android
+      const buffer = audioCtx.createBuffer(1, 1, 22050);
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
+      source.start(0);
+    } catch {}
   }
 
   function beep(freq = 440, dur = 0.06, type = 'sine', vol = 0.035) {
     if (!soundOn) return;
     ensureAudio();
     if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') {
+      // intentar reanudar; el primer sonido puede perderse en mobile pero los siguientes funcionarán
+      audioCtx.resume().catch(() => {});
+      return;
+    }
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     o.type = type; o.frequency.value = freq;
-    g.gain.value = vol;
+    const now = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     o.connect(g); g.connect(audioCtx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    o.stop(audioCtx.currentTime + dur);
+    o.start(now);
+    o.stop(now + dur + 0.02);
   }
 
   function sfx(name) {
@@ -731,7 +756,12 @@
     soundOn = !soundOn;
     localStorage.setItem('tetris_premium_sound', soundOn ? 'on' : 'off');
     btnSound.textContent = soundOn ? 'Sonido: ON' : 'Sonido: OFF';
-    if (soundOn) sfx('move');
+    if (soundOn) { unlockAudio(); sfx('move'); }
+  });
+
+  // Desbloqueo de audio para móvil (requiere gesto del usuario)
+  ['pointerdown','touchstart','keydown','click'].forEach(evt => {
+    window.addEventListener(evt, unlockAudio, { passive: true });
   });
 
   // Mobile controls
